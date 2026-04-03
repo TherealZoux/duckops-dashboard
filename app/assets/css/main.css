@@ -1,0 +1,18 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import 'primeicons/primeicons.css';
+
+body {
+  margin: 0;
+  background-color: var(--color-background);
+  font-family: 'Inter', sans-serif;
+}
+
+@theme {
+  --color-background: #060B19;
+  --color-card: #0E1321;
+  --color-primary: #2468FF;
+  --color-muted: #A9B2BF; 
+  --color-border: #26282B;
+  --shadow-glow:0 4px 15px 0 rgba(19, 127, 236, 0.25);
+}

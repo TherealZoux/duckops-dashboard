@@ -1,18 +1,18 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
-@import 'primeicons/primeicons.css';
+@import "primeicons/primeicons.css";
 
 body {
   margin: 0;
   background-color: var(--color-background);
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
 }
 
 @theme {
-  --color-background: #060B19;
-  --color-card: #0E1321;
-  --color-primary: #2468FF;
-  --color-muted: #A9B2BF; 
-  --color-border: #26282B;
-  --shadow-glow:0 4px 15px 0 rgba(19, 127, 236, 0.25);
+  --color-background: #060b19;
+  --color-card: #0e1321;
+  --color-primary: #2468ff;
+  --color-muted: #a9b2bf;
+  --color-border: #26282b;
+  --shadow-glow: 0 4px 15px 0 rgba(19, 127, 236, 0.25);
 }

@@ -138,14 +138,14 @@ function lineColor(step) {
   left: 17px;
   top: -20px;
   width: 2px;
-  height: 20px;
+  height: 40px;
 }
 
 .timeline__step-row {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 0;
+  padding: 17px 0;
 }
 
 .timeline__circle {

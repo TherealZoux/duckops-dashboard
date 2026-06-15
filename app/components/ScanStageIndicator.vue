@@ -80,7 +80,7 @@ const progressWidth = computed(() => {
   align-items: center;
   gap: 10px;
   z-index: 2;
-  min-width: 80px;
+  background: #0e1321;
 }
 
 .scan-stage__circle {

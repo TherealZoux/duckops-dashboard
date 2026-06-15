@@ -1,5 +1,4 @@
 <template>
-  <UApp>
     <div class="flex h-screen overflow-hidden">
 
       <!-- Sidebar -->
@@ -106,7 +105,6 @@
       </main>
 
     </div>
-  </UApp>
 </template>
 
 <script setup>

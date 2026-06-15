@@ -1,74 +1,40 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { usePipelineStore } from '~/stores/pipelines'
+
+const pipelineStore = usePipelineStore()
+
+onMounted(() => {
+  pipelineStore.fetchAll()
+  pipelineStore.fetchStats()
+})
 
 const breadcrumb  = [{ label: 'Home', to: '/' }, { label: 'Pipeline' }]
 const search      = ref('')
 const currentPage = ref(1)
 const perPage     = 6
 
-// ── Raw data ─────────────────────────────────────────────────────
-const allRows = [
-  {
-    repo: 'payment-gateway',
-    branch: 'feat/stripe',
-    status: 'running',
-    vulns: 'scanning',
-    authorHandle: '@jdoe',
-    commit: '8a2f9c1',
-    duration: null,
-  },
-  {
-    repo: 'payment-gateway',
-    branch: 'feat/stripe',
-    status: 'failed',
-    vulns: [{ label: '2C', bg: '#2d1515', color: '#ef4444' }, { label: '4H', bg: '#2d1e10', color: '#f97316' }],
-    authorHandle: '@mkey',
-    commit: 'c4d12a9',
-    duration: '1m 45s',
-  },
-  {
-    repo: 'user-dashboard',
-    branch: 'fix/login-bug',
-    status: 'success',
-    vulns: 'passed',
-    authorHandle: '@asmith',
-    commit: 'Scheduled',
-    duration: '4m 12s',
-  },
-  {
-    repo: 'auth-module-update',
-    branch: 'feature/auth-v2',
-    status: 'failed',
-    vulns: 'skipped',
-    authorHandle: '@tstark',
-    commit: 'f3e9110',
-    duration: '0m 42s',
-  },
-  {
-    repo: 'analytics-engine',
-    branch: 'release/v1.2',
-    status: 'success',
-    vulns: 'passed',
-    authorHandle: '@lrose',
-    commit: 'b71a2d4',
-    duration: '2m 14s',
-  },
-  {
-    repo: 'analytics-engine',
-    branch: 'release/v1.2',
-    status: 'success',
-    vulns: 'passed',
-    authorHandle: '@lrose',
-    commit: 'b71a2d4',
-    duration: '2m 14s',
-  },
-]
+const allRows = computed(() => {
+  if (pipelineStore.list.length > 0) {
+    return pipelineStore.list.map((p) => ({
+      uuid: p.uuid,
+      repo: p.project_id || 'unknown',
+      branch: p.branch_name || 'main',
+      status: p.status,
+      vulns: p.vuln_status === 'clean' ? 'passed' : p.vuln_status === 'vulnerable' ? [{ label: 'Vulns', bg: '#2d1515', color: '#ef4444' }] : 'scanning',
+      authorHandle: p.actor_id ? `@${p.actor_id.slice(0, 5)}` : '@system',
+      commit: p.commit_hash?.slice(0, 7) || '—',
+      duration: p.duration_seconds ? `${Math.floor(p.duration_seconds / 60)}m ${p.duration_seconds % 60}s` : null,
+    }))
+  }
+  return  []
+})
 
-// ── Filter & paginate ─────────────────────────────────────────────
+
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
-  if (!q) return allRows
-  return allRows.filter(r =>
+  if (!q) return allRows.value
+  return allRows.value.filter(r =>
     r.repo.includes(q) || r.branch.includes(q) || r.commit.toLowerCase().includes(q)
   )
 })
@@ -77,7 +43,6 @@ const rows = computed(() =>
   filtered.value.slice((currentPage.value - 1) * perPage, currentPage.value * perPage)
 )
 
-// ── Column definitions ────────────────────────────────────────────
 const columns = [
   { key: 'branch',   label: 'Branch' },
   { key: 'status',   label: 'Status' },
@@ -87,7 +52,6 @@ const columns = [
   { key: 'actions',  label: 'Actions', align: 'right' },
 ]
 
-// ── Status config ─────────────────────────────────────────────────
 const statusMap = {
   running: { label: 'Running', bg: '#0f1f40', color: '#2468ff' },
   success: { label: 'Success', bg: '#163d2e', color: '#22c55e' },
@@ -118,7 +82,6 @@ function onSearch(q) { search.value = q; currentPage.value = 1 }
       itemLabel="pipelines"
     >
 
-      <!-- Branch -->
       <template #cell-branch="{ row }">
         <div class="flex flex-col gap-0.5">
           <span class="font-semibold text-white">{{ row.repo }}</span>
@@ -129,7 +92,6 @@ function onSearch(q) { search.value = q; currentPage.value = 1 }
         </div>
       </template>
 
-      <!-- Status -->
       <template #cell-status="{ row }">
         <span
           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold"
@@ -144,7 +106,6 @@ function onSearch(q) { search.value = q; currentPage.value = 1 }
         </span>
       </template>
 
-      <!-- Vulns -->
       <template #cell-vulns="{ row }">
         <div v-if="row.vulns === 'scanning'" class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-[#2468ff] animate-pulse" />
@@ -170,7 +131,6 @@ function onSearch(q) { search.value = q; currentPage.value = 1 }
         </div>
       </template>
 
-      <!-- Commit -->
       <template #cell-commit="{ row }">
         <div class="flex flex-col gap-0.5">
           <div class="flex items-center gap-1.5">
@@ -181,16 +141,15 @@ function onSearch(q) { search.value = q; currentPage.value = 1 }
         </div>
       </template>
 
-      <!-- Duration -->
       <template #cell-duration="{ row }">
         <span class="text-xs text-[var(--color-muted)]">{{ row.duration ?? '—:—:——' }}</span>
       </template>
 
-      <!-- Actions -->
-      <template #cell-actions>
-        <button
+      <template #cell-actions="{ row }">
+        <NuxtLink
+          :to="`/pipelines/${row.uuid}`"
           class="text-xs font-medium text-[var(--color-muted)] hover:text-[var(--color-primary)] transition-colors duration-150 cursor-pointer"
-        >Details</button>
+        >Details</NuxtLink>
       </template>
 
     </AppTable>

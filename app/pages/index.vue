@@ -1,62 +1,24 @@
 <script setup>
-import Card from '../components/Card.vue'
+import { onMounted } from 'vue'
+import { useVulnerabilityStore } from '~/stores/vulnerabilities'
+import { useScanStore } from '~/stores/scans'
+import { usePipelineStore } from '~/stores/pipelines'
+
+const vulnStore = useVulnerabilityStore()
+const scanStore = useScanStore()
+const pipelineStore = usePipelineStore()
+
+onMounted(() => {
+  scanStore.fetchStats()
+  pipelineStore.fetchStats()
+})
+
 const breadcrumb = [{ label: 'Home', to: '/' }, { label: 'Overview' }]
 const actions = [
   { label: 'Run New Scan', icon: 'play' },
   { label: 'Open CLI', icon: 'terminal' },
 ]
 
-const dashboardItems = [
-  {
-    title: 'Overall Risk Score',
-    icon: 'i-lucide-shield-check',
-    iconColor: '#22c55e',
-    iconBg: '#163d2e',
-    value: '85',
-    valueSuffix: '/100',
-    accent: '#22c55e',
-    trend: { direction: 'up', text: '+5%', color: '#22c55e' },
-  },
-  {
-    title: 'Active Vulnerabilities',
-    icon: 'i-lucide-circle-alert',
-    iconColor: '#ef4444',
-    iconBg: '#2d1515',
-    value: '24',
-    trend: { direction: 'up', text: '+2' },
-    footer: {
-      type: 'progress',
-      bars: [
-        { label: '6 Critical', percent: 25, color: '#ef4444' },
-        { label: '8 High', percent: 33, color: '#f97316' },
-        { label: '12 Med', percent: 50, color: '#3b82f6' },
-      ],
-    },
-  },
-  {
-    title: 'AI Fixes Today',
-    icon: 'i-lucide-zap',
-    iconColor: '#FFC34C',
-    iconBg: '#FAAE1720',
-    value: '12',
-    subtitle: 'Saved approx. 4.5 engineering hours',
-    badge: { text: 'Auto-merged', bg: '#137FEC10', color: '#2468FF' },
-  },
-  {
-    title: 'Pipelines Running',
-    icon: 'i-lucide-activity',
-    iconColor: '#2468ff',
-    iconBg: '#0f1f40',
-    value: '8',
-    footer: {
-      type: 'text',
-      items: [
-        { tag: { text: 'Total: 143 today', bg: '#1e2230', color: '#a9b2bf' }, text: '' },
-        { dot: '#22c55e', text: 'All systems operational' },
-      ],
-    },
-  },
-]
 </script>
 
 <template>

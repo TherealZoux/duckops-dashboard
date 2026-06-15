@@ -1,5 +1,6 @@
 <template>
-  <div class="log-viewer">
+ 
+    <div class="log-viewer">
     <!-- Tab bar -->
     <div class="log-viewer__tabs">
       <div class="log-viewer__tab-list">
